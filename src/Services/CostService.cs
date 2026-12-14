@@ -113,16 +113,24 @@ namespace AzureOpsCLI.Services
 
             foreach (var row in result.Rows)
             {
-                var cost = row[costIndex].ToObjectFromJson<double>();
-                var currency = currencyIndex >= 0 ? row[currencyIndex].ToObjectFromJson<string>() ?? string.Empty : string.Empty;
-                var name = groupIndex >= 0 ? row[groupIndex].ToObjectFromJson<string>() ?? "Unknown" : "Total";
-
-                items.Add(new CostItem
+                try
                 {
-                    Name = name,
-                    Cost = cost,
-                    Currency = currency
-                });
+                    // The Cost column can be JSON null for rows not yet fully reconciled (e.g. very recent days).
+                    var cost = row[costIndex].ToObjectFromJson<double?>() ?? 0;
+                    var currency = currencyIndex >= 0 ? row[currencyIndex].ToObjectFromJson<string>() ?? string.Empty : string.Empty;
+                    var name = groupIndex >= 0 ? row[groupIndex].ToObjectFromJson<string>() ?? "Unknown" : "Total";
+
+                    items.Add(new CostItem
+                    {
+                        Name = name,
+                        Cost = cost,
+                        Currency = currency
+                    });
+                }
+                catch
+                {
+                    // Skip a malformed row rather than losing the rest of the result set.
+                }
             }
 
             return items;
