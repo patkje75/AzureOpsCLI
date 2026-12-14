@@ -18,12 +18,12 @@ namespace AzureOpsCLI.Interfaces
         public ManagedDiskResource Disk { get; set; } = null!;
         public string SubscriptionName { get; set; } = string.Empty;
         public string SubscriptionId { get; set; } = string.Empty;
-        public bool IsAttached => Disk.Data.ManagedBy != null;
+        public bool IsAttached => Disk.Data.ManagedBy is not null;
         public string AttachedTo => GetAttachedVmName();
 
         private string GetAttachedVmName()
         {
-            if (Disk.Data.ManagedBy == null)
+            if (Disk.Data.ManagedBy is null)
                 return "Unattached";
 
             var managedByString = Disk.Data.ManagedBy.ToString();

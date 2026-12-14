@@ -530,7 +530,7 @@ namespace AzureOpsCLI.Services
             try
             {
 
-                GalleryImageVersionResource imageVersionResource = null;
+                GalleryImageVersionResource? imageVersionResource = null;
                 await foreach (var version in image.GetGalleryImageVersions().GetAllAsync())
                 {
                     if (version.Data.Name == imageVersion)

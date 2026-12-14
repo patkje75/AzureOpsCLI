@@ -4,7 +4,7 @@ namespace AzureOpsCLI.Models
 {
     public class ResourceGroupExtended
     {
-        public ResourceGroupResource ResourceGroup { get; set; }
-        public string SubscriptionName { get; set; }
+        public ResourceGroupResource ResourceGroup { get; set; } = null!;
+        public string SubscriptionName { get; set; } = string.Empty;
     }
 }

@@ -107,7 +107,7 @@ namespace AzureOpsCLI.Services
         {
             try
             {
-                if (disk.Data.ManagedBy != null)
+                if (disk.Data.ManagedBy is not null)
                 {
                     return new OperationResult
                     {

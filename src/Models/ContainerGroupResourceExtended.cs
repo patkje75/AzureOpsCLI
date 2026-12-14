@@ -5,8 +5,8 @@ namespace AzureOpsCLI.Models
 {
     public class ContainerGroupResourceExtended
     {
-        public ContainerGroupResource ContainerGroup { get; set; }
-        public string Status { get; set; }
-        public string SubscriptionName { get; set; }
+        public ContainerGroupResource ContainerGroup { get; set; } = null!;
+        public string Status { get; set; } = string.Empty;
+        public string SubscriptionName { get; set; } = string.Empty;
     }
 }

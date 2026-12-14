@@ -73,12 +73,16 @@ namespace AzureOpsCLI.Commands.vm
                     {
                         string status = vm.Status?.ToString() ?? "unknown";
                         var imageReference = vm.VM.Data.StorageProfile?.ImageReference;
-                        string imageReferenceId = imageReference?.Id;
+                        string? imageReferenceId = imageReference?.Id.ToString();
                         string imageName = "No image name found";
                         string version = "No version specified";
                         bool marketplace = false;
 
-                        if (!string.IsNullOrEmpty(imageReferenceId))
+                        if (imageReference == null)
+                        {
+                            // No image reference available; keep defaults
+                        }
+                        else if (!string.IsNullOrEmpty(imageReferenceId))
                         {
                             var parts = imageReferenceId.Split('/');
                             if (parts.Length >= 10)

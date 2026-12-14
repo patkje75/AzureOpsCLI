@@ -4,9 +4,15 @@ using AzureOpsCLI.Commands.disk;
 using AzureOpsCLI.Commands.imagegallery;
 using AzureOpsCLI.Commands.Info;
 using AzureOpsCLI.Commands.resourcelock;
+using AzureOpsCLI.Commands.cost;
+using AzureOpsCLI.Commands.role;
+using AzureOpsCLI.Commands.keyvault;
 using AzureOpsCLI.Commands.metrics;
 using AzureOpsCLI.Commands.mg;
+using AzureOpsCLI.Commands.nsg;
+using AzureOpsCLI.Commands.publicip;
 using AzureOpsCLI.Commands.rg;
+using AzureOpsCLI.Commands.storage;
 using AzureOpsCLI.Commands.vm;
 using AzureOpsCLI.Commands.vmss;
 using AzureOpsCLI.Commands.vmss.instance;
@@ -36,6 +42,11 @@ class Program
         services.AddSingleton<IMetricsService, MetricsService>();
         services.AddSingleton<IDiskService, DiskService>();
         services.AddSingleton<ILockService, LockService>();
+        services.AddSingleton<IPublicIPService, PublicIPService>();
+        services.AddSingleton<INSGService, NSGService>();
+        services.AddSingleton<IKeyVaultService, KeyVaultService>();
+        services.AddSingleton<ICostService, CostService>();
+        services.AddSingleton<IRoleService, RoleService>();
         var registrar = new TypeRegistrar(services);
         var app = new CommandApp(registrar);
 
@@ -516,6 +527,118 @@ class Program
                         .WithDescription("Delete selected unattached disks across all subscriptions.");
                     delete.AddCommand<DiskDeleteSubscriptionCommand>("subscription")
                         .WithDescription("Delete selected unattached disks in a specific subscription.");
+                });
+            });
+
+            config.AddBranch("storage", storage =>
+            {
+                storage.SetDescription("Storage account commands");
+                storage.AddBranch("list", list =>
+                {
+                    list.SetDescription("List storage accounts");
+                    list.AddCommand<StorageListAllCommand>("all")
+                        .WithDescription("List all storage accounts across all subscriptions.");
+                    list.AddCommand<StorageListSubscriptionCommand>("subscription")
+                        .WithDescription("List all storage accounts in a specific subscription.");
+                });
+            });
+
+            config.AddBranch("publicip", publicip =>
+            {
+                publicip.SetDescription("Public IP address commands");
+                publicip.AddBranch("list", list =>
+                {
+                    list.SetDescription("List public IP addresses");
+                    list.AddCommand<PublicIPListAllCommand>("all")
+                        .WithDescription("List all public IP addresses across all subscriptions.");
+                    list.AddCommand<PublicIPListSubscriptionCommand>("subscription")
+                        .WithDescription("List all public IP addresses in a specific subscription.");
+                });
+                publicip.AddBranch("list-unattached", listUnattached =>
+                {
+                    listUnattached.SetDescription("List only unattached (orphaned) public IP addresses");
+                    listUnattached.AddCommand<PublicIPListUnattachedAllCommand>("all")
+                        .WithDescription("List unattached public IP addresses across all subscriptions.");
+                    listUnattached.AddCommand<PublicIPListUnattachedSubscriptionCommand>("subscription")
+                        .WithDescription("List unattached public IP addresses in a specific subscription.");
+                });
+            });
+
+            config.AddBranch("cost", cost =>
+            {
+                cost.SetDescription("Cost analysis commands");
+                cost.AddBranch("list", list =>
+                {
+                    list.SetDescription("List cost broken down by subscription or resource group, with a bar chart");
+                    list.AddCommand<CostListAllCommand>("all")
+                        .WithDescription("List total cost per subscription across all subscriptions for the last N days (default 30).");
+                    list.AddCommand<CostListSubscriptionCommand>("subscription")
+                        .WithDescription("List cost broken down by resource group in a specific subscription for the last N days (default 30).");
+                });
+            });
+
+            config.AddBranch("role", role =>
+            {
+                role.SetDescription("RBAC role assignment audit commands");
+                role.AddBranch("list", list =>
+                {
+                    list.SetDescription("List role assignments (scope, role, principal), privileged roles highlighted in red");
+                    list.AddCommand<RoleListAllCommand>("all")
+                        .WithDescription("List all role assignments visible across all subscriptions (deduplicated).");
+                    list.AddCommand<RoleListSubscriptionCommand>("subscription")
+                        .WithDescription("List role assignments visible in a specific subscription.");
+                });
+                role.AddBranch("list-privileged", listPrivileged =>
+                {
+                    listPrivileged.SetDescription("List only privileged role assignments (Owner, Contributor, User Access Administrator)");
+                    listPrivileged.AddCommand<RoleListPrivilegedAllCommand>("all")
+                        .WithDescription("List privileged role assignments across all subscriptions (deduplicated).");
+                    listPrivileged.AddCommand<RoleListPrivilegedSubscriptionCommand>("subscription")
+                        .WithDescription("List privileged role assignments in a specific subscription.");
+                });
+            });
+
+            config.AddBranch("nsg", nsg =>
+            {
+                nsg.SetDescription("Network security group commands");
+                nsg.AddBranch("list", list =>
+                {
+                    list.SetDescription("List network security groups");
+                    list.AddCommand<NSGListAllCommand>("all")
+                        .WithDescription("List all network security groups across all subscriptions.");
+                    list.AddCommand<NSGListSubscriptionCommand>("subscription")
+                        .WithDescription("List all network security groups in a specific subscription.");
+                });
+                nsg.AddBranch("list-risky", listRisky =>
+                {
+                    listRisky.SetDescription("List inbound rules that allow internet access to all or sensitive ports");
+                    listRisky.AddCommand<NSGListRiskyAllCommand>("all")
+                        .WithDescription("List risky inbound rules across all subscriptions.");
+                    listRisky.AddCommand<NSGListRiskySubscriptionCommand>("subscription")
+                        .WithDescription("List risky inbound rules in a specific subscription.");
+                });
+            });
+
+            config.AddBranch("keyvault", keyvault =>
+            {
+                keyvault.SetDescription("Key Vault commands");
+                keyvault.AddBranch("list", list =>
+                {
+                    list.SetDescription("List key vaults");
+                    list.AddCommand<KeyVaultListAllCommand>("all")
+                        .WithDescription("List all key vaults across all subscriptions.");
+                    list.AddCommand<KeyVaultListSubscriptionCommand>("subscription")
+                        .WithDescription("List all key vaults in a specific subscription.");
+                });
+                keyvault.AddBranch("list-expiring", listExpiring =>
+                {
+                    listExpiring.SetDescription("List secrets and certificates nearing expiration\n\n" +
+                        "[blue]INFO[/]\n" +
+                        "Requires at least [yellow]Key Vault Secrets User[/] and/or [yellow]Key Vault Certificate User[/] (or equivalent access policy) on each vault. Vaults without access are skipped.");
+                    listExpiring.AddCommand<KeyVaultListExpiringAllCommand>("all")
+                        .WithDescription("List secrets/certificates expiring within N days (default 30) across all subscriptions.");
+                    listExpiring.AddCommand<KeyVaultListExpiringSubscriptionCommand>("subscription")
+                        .WithDescription("List secrets/certificates expiring within N days (default 30) in a specific subscription.");
                 });
             });
 

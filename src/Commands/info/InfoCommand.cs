@@ -42,6 +42,28 @@ namespace AzureOpsCLI.Commands.Info
             disk.AddNode("[green]list-unattached[/] [lightseagreen]all | subscription[/] ([purple4]--filter --export[/])");
             disk.AddNode("[green]snapshot[/] [lightseagreen]all | subscription[/]");
 
+            var cost = root.AddNode("[blue]cost[/]");
+            cost.AddNode("[green]list[/] [lightseagreen]all | subscription[/] ([purple4]--days --filter --export[/])");
+
+            var role = root.AddNode("[blue]role[/]");
+            role.AddNode("[green]list[/] [lightseagreen]all | subscription[/] ([purple4]--filter --export[/])");
+            role.AddNode("[green]list-privileged[/] [lightseagreen]all | subscription[/] ([purple4]--filter --export[/])");
+
+            var storage = root.AddNode("[blue]storage[/]");
+            storage.AddNode("[green]list[/] [lightseagreen]all | subscription[/] ([purple4]--filter --export[/])");
+
+            var publicip = root.AddNode("[blue]publicip[/]");
+            publicip.AddNode("[green]list[/] [lightseagreen]all | subscription[/] ([purple4]--filter --export[/])");
+            publicip.AddNode("[green]list-unattached[/] [lightseagreen]all | subscription[/] ([purple4]--filter --export[/])");
+
+            var nsg = root.AddNode("[blue]nsg[/]");
+            nsg.AddNode("[green]list[/] [lightseagreen]all | subscription[/] ([purple4]--filter --export[/])");
+            nsg.AddNode("[green]list-risky[/] [lightseagreen]all | subscription[/] ([purple4]--filter --export[/])");
+
+            var keyvault = root.AddNode("[blue]keyvault[/]");
+            keyvault.AddNode("[green]list[/] [lightseagreen]all | subscription[/] ([purple4]--filter --export[/])");
+            keyvault.AddNode("[green]list-expiring[/] [lightseagreen]all | subscription[/] ([purple4]--days --filter --export[/])");
+
             var lockCmd = root.AddNode("[blue]lock[/]");
             lockCmd.AddNode("[green]apply[/] [lightseagreen]all | subscription[/]");
             lockCmd.AddNode("[green]list[/] [lightseagreen]all | subscription[/]");

@@ -11,9 +11,9 @@ namespace AzureOpsCLI.DependencyInjection
             _provider = provider;
         }
 
-        public object? Resolve(Type type)
+        public object? Resolve(Type? type)
         {
-            return _provider.GetService(type);
+            return type == null ? null : _provider.GetService(type);
         }
 
         public void Dispose()

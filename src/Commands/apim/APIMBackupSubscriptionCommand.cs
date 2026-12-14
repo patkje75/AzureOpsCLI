@@ -47,17 +47,17 @@ namespace AzureOpsCLI.Commands.apim
             var selectedAPIM = apimServices.First(apim => $"{apim.APIManagementService.Data.Name} ({apim.APIManagementService.Data.Location})" == apimSelection);
 
             // Managed Identities
-            var selectedIdentity = new ManagedIdentity();
-            bool managedIdentitySet = selectedAPIM.APIManagementService.Data.Identity?.ManagedServiceIdentityType.ToString() != null;
+            ManagedIdentity? selectedIdentity = new ManagedIdentity();
+            var managedServiceIdentity = selectedAPIM.APIManagementService.Data.Identity;
 
-            if (!managedIdentitySet)
+            if (managedServiceIdentity is null)
             {
                 AnsiConsole.MarkupLine("[red]Error: No Managed Identity is associated with this API Management service. Please assign a System-Assigned or User-Assigned Managed Identity and try again.[/]");
                 return -1;
             }
 
             //Managed Identity type
-            var identityType = selectedAPIM.APIManagementService.Data.Identity.ManagedServiceIdentityType;
+            var identityType = managedServiceIdentity.ManagedServiceIdentityType;
 
             if (identityType == "SystemAssigned, UserAssigned")
             {
@@ -162,9 +162,9 @@ namespace AzureOpsCLI.Commands.apim
             return 0;
         }
 
-        ManagedIdentity HandleUserAssignedIdentity(ApiManagementServiceResourceExtended apim)
+        ManagedIdentity? HandleUserAssignedIdentity(ApiManagementServiceResourceExtended apim)
         {
-            var userAssignedIdentities = apim.APIManagementService.Data.Identity.UserAssignedIdentities;
+            var userAssignedIdentities = apim.APIManagementService.Data.Identity?.UserAssignedIdentities;
             if (userAssignedIdentities == null || !userAssignedIdentities.Any())
             {
                 AnsiConsole.MarkupLine("[red]Error: No User-Assigned Managed Identities found. Please assign a User-Assigned Managed Identity to this API Management service and try again.[/]");
@@ -177,7 +177,7 @@ namespace AzureOpsCLI.Commands.apim
                 AnsiConsole.MarkupLine($"[green]Selected User-Assigned Managed Identity: {singleIdentity.Key.Name}[/]");
                 return new ManagedIdentity
                 {
-                    ClientId = singleIdentity.Value.ClientId.ToString(),
+                    ClientId = singleIdentity.Value.ClientId?.ToString() ?? string.Empty,
                     Type = "UserAssigned"
                 };
             }
@@ -192,7 +192,7 @@ namespace AzureOpsCLI.Commands.apim
             var selectedIdentityKey = identitySelection.Split('>')[0].Trim();
             return new ManagedIdentity
             {
-                ClientId = userAssignedIdentities.First(kvp => kvp.Key.Name == selectedIdentityKey).Value.ClientId.ToString(),
+                ClientId = userAssignedIdentities.First(kvp => kvp.Key.Name == selectedIdentityKey).Value.ClientId?.ToString() ?? string.Empty,
                 Type = "UserAssigned"
             };
         }

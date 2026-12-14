@@ -22,7 +22,7 @@ namespace AzureOpsCLI.Commands.mg
             public bool ConsoleOutput { get; set; }
 
             [CommandOption("-e|--exportmermaid <FILE_PATH>")]
-            public string ExportMermaid { get; set; }
+            public string? ExportMermaid { get; set; }
 
         }
 

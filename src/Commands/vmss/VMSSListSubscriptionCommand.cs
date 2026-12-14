@@ -58,12 +58,16 @@ namespace AzureOpsCLI.Commands.vmss
                     foreach (var vmss in vmscalesets)
                     {
                         var imageReference = vmss.VMSS.Data.VirtualMachineProfile?.StorageProfile?.ImageReference;
-                        string imageReferenceId = imageReference?.Id;
+                        string? imageReferenceId = imageReference?.Id.ToString();
                         string imageName = "No image name found";
                         string imageVersion = "No version specified";
                         bool marketplace = false;
 
-                        if (!string.IsNullOrEmpty(imageReferenceId))
+                        if (imageReference == null)
+                        {
+                            // No image reference available; keep defaults
+                        }
+                        else if (!string.IsNullOrEmpty(imageReferenceId))
                         {
                             var parts = imageReferenceId.Split('/');
                             if (parts.Length >= 12)

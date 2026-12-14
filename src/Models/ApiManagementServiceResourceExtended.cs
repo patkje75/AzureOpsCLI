@@ -4,7 +4,7 @@ namespace AzureOpsCLI.Models
 {
     public class ApiManagementServiceResourceExtended
     {
-        public ApiManagementServiceResource APIManagementService { get; set; }
-        public string SubscriptionName { get; set; }
+        public ApiManagementServiceResource APIManagementService { get; set; } = null!;
+        public string SubscriptionName { get; set; } = string.Empty;
     }
 }

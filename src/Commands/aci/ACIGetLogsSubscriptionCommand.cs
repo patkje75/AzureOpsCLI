@@ -23,7 +23,7 @@ namespace AzureOpsCLI.Commands.vm
             public bool ConsoleOutput { get; set; }
 
             [CommandOption("-f|--file <FILE_PATH>")]
-            public string FilePath { get; set; }
+            public string? FilePath { get; set; }
         }
 
 

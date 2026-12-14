@@ -2,8 +2,8 @@
 {
     public class ManagedIdentity
     {
-        public string Type { get; set; }
-        public string ClientId { get; set; }
+        public string Type { get; set; } = string.Empty;
+        public string ClientId { get; set; } = string.Empty;
 
     }
 }
